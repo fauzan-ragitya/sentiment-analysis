@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.vercel/
+database.sqlite
+notebooks/database.sqlite
+notebooks/best_model.joblib

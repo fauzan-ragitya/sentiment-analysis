@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Airline Tweet Sentiment</title>
+  <style>
+    body { font-family: sans-serif; max-width: 640px; margin: 2em auto; padding: 0 1em; }
+    textarea { width: 100%; height: 8em; box-sizing: border-box; }
+    #result { margin-top: 1em; padding: 0.75em; font-size: 1.2em; }
+    .negative { background: #fde3e3; border-left: 6px solid #e34948; }
+    .positive { background: #e1eefb; border-left: 6px solid #2a78d6; }
+  </style>
+</head>
+<body>
+  <h1>Airline Tweet Sentiment</h1>
+  <p>Type a tweet about an airline (up to 500 characters) and press Predict.</p>
+
+  <textarea id="text" maxlength="500" placeholder="e.g. My flight was cancelled and nobody helped"></textarea>
+  <div><span id="count">0</span> / 500 characters</div>
+  <p><button id="predict">Predict</button></p>
+  <div id="result"></div>
+
+  <script>
+    const box = document.getElementById("text");
+    const count = document.getElementById("count");
+    const result = document.getElementById("result");
+
+    // show how many characters have been typed
+    box.addEventListener("input", () => { count.textContent = box.value.length; });
+
+    // send the text to the app and show the answer
+    document.getElementById("predict").addEventListener("click", async () => {
+      result.className = "";
+      result.textContent = "Predicting...";
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: box.value })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          result.textContent = data.error;
+          return;
+        }
+        result.className = data.sentiment;
+        result.textContent = "Sentiment: " + data.sentiment + " (" + data.confidence + "% confidence)";
+      } catch (err) {
+        result.textContent = "Could not reach the server. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>
